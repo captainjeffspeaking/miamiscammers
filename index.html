@@ -370,7 +370,7 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
             <span class="badge badge-v">✓ Verified</span>
           </div>
           <div class="card-body">
-            <div class="mini-carousel" id="mc-ds">
+            <div class="mini-carousel" id="mc-ds" onclick="var t=document.getElementById('mct-ds');openLightboxGallery(['daniel-sharkey-water.jpg','daniel-sharkey-collins.jpg','daniel-sharkey-miami2.jpg'],t._cur||0);event.stopPropagation();">
               <div class="mini-carousel-track" id="mct-ds">
                 <img src="daniel-sharkey-water.jpg" alt="Daniel Sharkey">
                 <img src="daniel-sharkey-collins.jpg" alt="Daniel Sharkey">
@@ -1378,7 +1378,12 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
 <!-- LIGHTBOX -->
 <div id="lightbox" class="lightbox" onclick="if(event.target===this)closeLightbox()">
   <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-  <img id="lightbox-img" class="lightbox-img" src="" alt="">
+  <div style="position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:700px">
+    <button id="lb-prev" onclick="lbStep(-1)" style="position:absolute;left:0;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:28px;width:48px;height:48px;border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:2;padding:0">&#8249;</button>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    <button id="lb-next" onclick="lbStep(1)" style="position:absolute;right:0;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:28px;width:48px;height:48px;border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:2;padding:0">&#8250;</button>
+  </div>
+  <div id="lb-dots" style="display:flex;gap:8px;margin-top:4px"></div>
 </div>
 
 <!-- IOS INSTALL BANNER -->
@@ -1580,15 +1585,33 @@ function copyLink(path){
   const url=path?location.origin+path:location.href;
   if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>alert('Link copied!'));
 }
-function openLightbox(src){
-  document.getElementById('lightbox-img').src=src;
+var _lbImgs=[],_lbIdx=0;
+function openLightbox(src){openLightboxGallery([src],0);}
+function openLightboxGallery(imgs,idx){
+  _lbImgs=imgs;_lbIdx=idx;
+  var img=document.getElementById('lightbox-img');
+  var prev=document.getElementById('lb-prev');
+  var next=document.getElementById('lb-next');
+  var dots=document.getElementById('lb-dots');
+  img.src=imgs[idx];
+  var multi=imgs.length>1;
+  prev.style.display=multi?'flex':'none';
+  next.style.display=multi?'flex':'none';
+  dots.innerHTML=multi?imgs.map(function(_,i){return '<button onclick="lbGo('+i+')" style="width:8px;height:8px;border-radius:50%;border:none;cursor:pointer;background:'+(i===idx?'#fff':'rgba(255,255,255,.35)')+'"></button>';}).join(''):'';
   document.getElementById('lightbox').classList.add('open');
   document.body.style.overflow='hidden';
 }
+function lbGo(idx){
+  _lbIdx=(idx+_lbImgs.length)%_lbImgs.length;
+  document.getElementById('lightbox-img').src=_lbImgs[_lbIdx];
+  document.querySelectorAll('#lb-dots button').forEach(function(d,i){d.style.background=i===_lbIdx?'#fff':'rgba(255,255,255,.35)';});
+}
+function lbStep(dir){lbGo(_lbIdx+dir);}
 function closeLightbox(){
   document.getElementById('lightbox').classList.remove('open');
   document.getElementById('lightbox-img').src='';
   document.body.style.overflow='';
+  _lbImgs=[];_lbIdx=0;
 }
 const form=document.getElementById('rForm');
 const success=document.getElementById('successMsg');
