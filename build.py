@@ -88,19 +88,18 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
   .card-body{grid-template-columns:90px 1fr;gap:12px}
   .photo{width:90px;height:130px}
   .nav-btn{display:none}
-  .slideshow{width:90px!important}
-  .slideshow .photo{width:90px!important;height:130px!important}
 }
-.slideshow{width:150px;position:relative;flex-shrink:0}
-.slideshow .photo{width:150px;height:220px}
-.slide-img{display:none}
-.slide-img.active{display:block}
-.slide-controls{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
-.slide-btn{background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--sub);font-size:14px;width:28px;height:24px;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-.slide-btn:hover{background:rgba(255,255,255,.13);color:var(--text)}
-.slide-dots{display:flex;gap:4px;justify-content:center;flex:1}
-.slide-dot{width:5px;height:5px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s}
-.slide-dot.active{background:var(--accent)}"""
+.gallery{position:relative;width:100%;background:#0d0d0d;overflow:hidden}
+.gallery-track{display:flex;transition:transform .35s ease}
+.gallery-slide{min-width:100%;display:flex;align-items:center;justify-content:center}
+.gallery-slide img{width:100%;max-height:380px;object-fit:cover;object-position:center top;display:block}
+.gallery-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:22px;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;padding:0;line-height:1}
+.gallery-btn:hover{background:rgba(0,0,0,.8)}
+.gallery-btn.prev{left:12px}
+.gallery-btn.next{right:12px}
+.gallery-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.gallery-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;transition:background .2s;border:none;padding:0}
+.gallery-dot.active{background:#fff}"""
 
 def profile_page(r):
     extra_meta = ''.join(f'\n          <span class="meta-i">{e(m)}</span>' for m in r.get('extraMeta', []))
@@ -124,22 +123,26 @@ def profile_page(r):
     fname = e(r['name'].split()[0])
     if r.get('gallery') and len(r['gallery']) > 1:
         slides = '\n'.join(
-            f'  <img class="photo slide-img{" active" if i == 0 else ""}" src="/{img}" alt="{e(r["name"])} photo {i+1}">'
+            f'  <div class="gallery-slide"><img src="/{img}" alt="{e(r["name"])} photo {i+1}"></div>'
             for i, img in enumerate(r['gallery'])
         )
         dots = '\n'.join(
-            f'  <span class="slide-dot{" active" if i == 0 else ""}" onclick="slideTo(\'{r["slug"]}\',{i})"></span>'
+            f'  <button class="gallery-dot{" active" if i == 0 else ""}" onclick="galTo(\'{r["slug"]}\',{i})"></button>'
             for i in range(len(r['gallery']))
         )
-        photo_html = f'''<div class="slideshow" id="ss-{r['slug']}">
+        gallery_html = f'''<div class="gallery" id="gal-{r['slug']}">
+  <div class="gallery-track" id="galt-{r['slug']}">
 {slides}
-  <div class="slide-controls">
-    <button class="slide-btn" onclick="slideStep('{r['slug']}',-1)">&#8249;</button>
-    <div class="slide-dots">{dots}</div>
-    <button class="slide-btn" onclick="slideStep('{r['slug']}',1)">&#8250;</button>
+  </div>
+  <button class="gallery-btn prev" onclick="galStep(\'{r["slug"]}\',-1)">&#8249;</button>
+  <button class="gallery-btn next" onclick="galStep(\'{r["slug"]}\',1)">&#8250;</button>
+  <div class="gallery-dots">
+{dots}
   </div>
 </div>'''
+        photo_html = f'<img class="photo" src="/{r["image"]}" alt="{e(r["name"])} Miami scammer report photo" width="{r["imageW"]}" height="{r["imageH"]}">'
     else:
+        gallery_html = ''
         photo_html = f'<img class="photo" src="/{r["image"]}" alt="{e(r["name"])} Miami scammer report photo" width="{r["imageW"]}" height="{r["imageH"]}">'
 
     ld = {
@@ -214,6 +217,7 @@ def profile_page(r):
       <span class="rpt-id">Report #{r['num']}</span>
       <span class="badge badge-v">&#10003; Verified</span>
     </div>
+    {gallery_html}
     <div class="card-body">
       {photo_html}
       <div>
@@ -270,9 +274,8 @@ def profile_page(r):
   </div>
 </footer>
 <script>
-function slideGo(slug,idx){{var el=document.getElementById('ss-'+slug),imgs=el.querySelectorAll('.slide-img'),dots=el.querySelectorAll('.slide-dot'),cur=[...imgs].findIndex(i=>i.classList.contains('active'));imgs[cur].classList.remove('active');dots[cur].classList.remove('active');idx=(idx+imgs.length)%imgs.length;imgs[idx].classList.add('active');dots[idx].classList.add('active');}}
-function slideStep(slug,dir){{var el=document.getElementById('ss-'+slug),imgs=el.querySelectorAll('.slide-img'),cur=[...imgs].findIndex(i=>i.classList.contains('active'));slideGo(slug,cur+dir);}}
-function slideTo(slug,idx){{slideGo(slug,idx);}}
+function galTo(slug,idx){{var t=document.getElementById('galt-'+slug),dots=document.querySelectorAll('#gal-'+slug+' .gallery-dot'),n=t.children.length;idx=(idx+n)%n;t.style.transform='translateX(-'+idx*100+'%)';dots.forEach((d,i)=>d.classList.toggle('active',i===idx));t._cur=idx;}}
+function galStep(slug,dir){{var t=document.getElementById('galt-'+slug);galTo(slug,(t._cur||0)+dir);}}
 </script>
 </body>
 </html>"""
