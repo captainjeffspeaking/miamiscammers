@@ -10,16 +10,16 @@
 <meta property="og:url" content="https://miamiscammers.com/profiles/daniel-sharkey">
 <meta property="og:title" content="Daniel Sharkey — Business Fraud Report | Miami Scammers">
 <meta property="og:description" content="Daniel Sharkey, operating as Aurum Nexus Global LLC, breached a $10,000 event production contract and left vendors unpaid. 72 criminal/traffic records on file. Arrested Miami-Dade County, July 22, 2026, on an outstanding bench warrant.">
-<meta property="og:image" content="https://miamiscammers.com/daniel-sharkey-miami.jpg">
-<meta property="og:image:width" content="800">
-<meta property="og:image:height" content="600">
+<meta property="og:image" content="https://miamiscammers.com/daniel-sharkey-water.jpg">
+<meta property="og:image:width" content="1071">
+<meta property="og:image:height" content="776">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:secure_url" content="https://miamiscammers.com/daniel-sharkey-miami.jpg">
+<meta property="og:image:secure_url" content="https://miamiscammers.com/daniel-sharkey-water.jpg">
 <meta property="og:site_name" content="Miami Scammers">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Daniel Sharkey — Business Fraud Report | Miami Scammers">
 <meta name="twitter:description" content="Daniel Sharkey, operating as Aurum Nexus Global LLC, breached a $10,000 event production contract and left vendors unpaid. 72 criminal/traffic records on file. Arrested Miami-Dade County, July 22, 2026, on an outstanding bench warrant.">
-<meta name="twitter:image" content="https://miamiscammers.com/daniel-sharkey-miami.jpg">
+<meta name="twitter:image" content="https://miamiscammers.com/daniel-sharkey-water.jpg">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#00c9a7">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -90,14 +90,26 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
   .card-body{grid-template-columns:90px 1fr;gap:12px}
   .photo{width:90px;height:130px}
   .nav-btn{display:none}
-}</style>
+  .slideshow{width:90px!important}
+  .slideshow .photo{width:90px!important;height:130px!important}
+}
+.slideshow{width:150px;position:relative;flex-shrink:0}
+.slideshow .photo{width:150px;height:220px}
+.slide-img{display:none}
+.slide-img.active{display:block}
+.slide-controls{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.slide-btn{background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--sub);font-size:14px;width:28px;height:24px;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.slide-btn:hover{background:rgba(255,255,255,.13);color:var(--text)}
+.slide-dots{display:flex;gap:4px;justify-content:center;flex:1}
+.slide-dot{width:5px;height:5px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s}
+.slide-dot.active{background:var(--accent)}</style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   "name": "Daniel Sharkey \u2014 Business Fraud Report | Miami Scammers",
   "url": "https://miamiscammers.com/profiles/daniel-sharkey",
   "description": "Daniel Sharkey, operating as Aurum Nexus Global LLC, breached a $10,000 event production contract and left vendors unpaid. 72 criminal/traffic records on file. Arrested Miami-Dade County, July 22, 2026, on an outstanding bench warrant.",
-  "image": "https://miamiscammers.com/daniel-sharkey-miami.jpg",
+  "image": "https://miamiscammers.com/daniel-sharkey-water.jpg",
   "mainEntity": {
     "@type": "Person",
     "name": "Daniel Sharkey",
@@ -141,7 +153,18 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
       <span class="badge badge-v">&#10003; Verified</span>
     </div>
     <div class="card-body">
-      <img class="photo" src="/daniel-sharkey-miami.jpg" alt="Daniel Sharkey Miami scammer report photo" width="800" height="600">
+      <div class="slideshow" id="ss-daniel-sharkey">
+  <img class="photo slide-img active" src="/daniel-sharkey-water.jpg" alt="Daniel Sharkey photo 1">
+  <img class="photo slide-img" src="/daniel-sharkey-collins.jpg" alt="Daniel Sharkey photo 2">
+  <img class="photo slide-img" src="/daniel-sharkey-miami2.jpg" alt="Daniel Sharkey photo 3">
+  <div class="slide-controls">
+    <button class="slide-btn" onclick="slideStep('daniel-sharkey',-1)">&#8249;</button>
+    <div class="slide-dots">  <span class="slide-dot active" onclick="slideTo('daniel-sharkey',0)"></span>
+  <span class="slide-dot" onclick="slideTo('daniel-sharkey',1)"></span>
+  <span class="slide-dot" onclick="slideTo('daniel-sharkey',2)"></span></div>
+    <button class="slide-btn" onclick="slideStep('daniel-sharkey',1)">&#8250;</button>
+  </div>
+</div>
       <div>
         <div class="rpt-name">Daniel Sharkey</div>
         
@@ -201,5 +224,10 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
     <div class="foot-copy">&copy; 2026 MiamiScammers.com</div>
   </div>
 </footer>
+<script>
+function slideGo(slug,idx){var el=document.getElementById('ss-'+slug),imgs=el.querySelectorAll('.slide-img'),dots=el.querySelectorAll('.slide-dot'),cur=[...imgs].findIndex(i=>i.classList.contains('active'));imgs[cur].classList.remove('active');dots[cur].classList.remove('active');idx=(idx+imgs.length)%imgs.length;imgs[idx].classList.add('active');dots[idx].classList.add('active');}
+function slideStep(slug,dir){var el=document.getElementById('ss-'+slug),imgs=el.querySelectorAll('.slide-img'),cur=[...imgs].findIndex(i=>i.classList.contains('active'));slideGo(slug,cur+dir);}
+function slideTo(slug,idx){slideGo(slug,idx);}
+</script>
 </body>
 </html>

@@ -90,7 +90,19 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
   .card-body{grid-template-columns:90px 1fr;gap:12px}
   .photo{width:90px;height:130px}
   .nav-btn{display:none}
-}</style>
+  .slideshow{width:90px!important}
+  .slideshow .photo{width:90px!important;height:130px!important}
+}
+.slideshow{width:150px;position:relative;flex-shrink:0}
+.slideshow .photo{width:150px;height:220px}
+.slide-img{display:none}
+.slide-img.active{display:block}
+.slide-controls{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.slide-btn{background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--sub);font-size:14px;width:28px;height:24px;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.slide-btn:hover{background:rgba(255,255,255,.13);color:var(--text)}
+.slide-dots{display:flex;gap:4px;justify-content:center;flex:1}
+.slide-dot{width:5px;height:5px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s}
+.slide-dot.active{background:var(--accent)}</style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "ProfilePage",
@@ -200,5 +212,10 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
     <div class="foot-copy">&copy; 2026 MiamiScammers.com</div>
   </div>
 </footer>
+<script>
+function slideGo(slug,idx){var el=document.getElementById('ss-'+slug),imgs=el.querySelectorAll('.slide-img'),dots=el.querySelectorAll('.slide-dot'),cur=[...imgs].findIndex(i=>i.classList.contains('active'));imgs[cur].classList.remove('active');dots[cur].classList.remove('active');idx=(idx+imgs.length)%imgs.length;imgs[idx].classList.add('active');dots[idx].classList.add('active');}
+function slideStep(slug,dir){var el=document.getElementById('ss-'+slug),imgs=el.querySelectorAll('.slide-img'),cur=[...imgs].findIndex(i=>i.classList.contains('active'));slideGo(slug,cur+dir);}
+function slideTo(slug,idx){slideGo(slug,idx);}
+</script>
 </body>
 </html>

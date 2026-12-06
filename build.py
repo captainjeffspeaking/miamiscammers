@@ -88,7 +88,19 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
   .card-body{grid-template-columns:90px 1fr;gap:12px}
   .photo{width:90px;height:130px}
   .nav-btn{display:none}
-}"""
+  .slideshow{width:90px!important}
+  .slideshow .photo{width:90px!important;height:130px!important}
+}
+.slideshow{width:150px;position:relative;flex-shrink:0}
+.slideshow .photo{width:150px;height:220px}
+.slide-img{display:none}
+.slide-img.active{display:block}
+.slide-controls{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.slide-btn{background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--sub);font-size:14px;width:28px;height:24px;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.slide-btn:hover{background:rgba(255,255,255,.13);color:var(--text)}
+.slide-dots{display:flex;gap:4px;justify-content:center;flex:1}
+.slide-dot{width:5px;height:5px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s}
+.slide-dot.active{background:var(--accent)}"""
 
 def profile_page(r):
     extra_meta = ''.join(f'\n          <span class="meta-i">{e(m)}</span>' for m in r.get('extraMeta', []))
@@ -110,6 +122,25 @@ def profile_page(r):
     )
     aka_html = f'<div class="aka">aka {e(r["aka"])}</div>' if r.get('aka') else ''
     fname = e(r['name'].split()[0])
+    if r.get('gallery') and len(r['gallery']) > 1:
+        slides = '\n'.join(
+            f'  <img class="photo slide-img{" active" if i == 0 else ""}" src="/{img}" alt="{e(r["name"])} photo {i+1}">'
+            for i, img in enumerate(r['gallery'])
+        )
+        dots = '\n'.join(
+            f'  <span class="slide-dot{" active" if i == 0 else ""}" onclick="slideTo(\'{r["slug"]}\',{i})"></span>'
+            for i in range(len(r['gallery']))
+        )
+        photo_html = f'''<div class="slideshow" id="ss-{r['slug']}">
+{slides}
+  <div class="slide-controls">
+    <button class="slide-btn" onclick="slideStep('{r['slug']}',-1)">&#8249;</button>
+    <div class="slide-dots">{dots}</div>
+    <button class="slide-btn" onclick="slideStep('{r['slug']}',1)">&#8250;</button>
+  </div>
+</div>'''
+    else:
+        photo_html = f'<img class="photo" src="/{r["image"]}" alt="{e(r["name"])} Miami scammer report photo" width="{r["imageW"]}" height="{r["imageH"]}">'
 
     ld = {
         "@context": "https://schema.org",
@@ -184,7 +215,7 @@ def profile_page(r):
       <span class="badge badge-v">&#10003; Verified</span>
     </div>
     <div class="card-body">
-      <img class="photo" src="/{r['image']}" alt="{e(r['name'])} Miami scammer report photo" width="{r['imageW']}" height="{r['imageH']}">
+      {photo_html}
       <div>
         <div class="rpt-name">{e(r['name'])}</div>
         {aka_html}
@@ -238,6 +269,11 @@ def profile_page(r):
     <div class="foot-copy">&copy; 2026 MiamiScammers.com</div>
   </div>
 </footer>
+<script>
+function slideGo(slug,idx){{var el=document.getElementById('ss-'+slug),imgs=el.querySelectorAll('.slide-img'),dots=el.querySelectorAll('.slide-dot'),cur=[...imgs].findIndex(i=>i.classList.contains('active'));imgs[cur].classList.remove('active');dots[cur].classList.remove('active');idx=(idx+imgs.length)%imgs.length;imgs[idx].classList.add('active');dots[idx].classList.add('active');}}
+function slideStep(slug,dir){{var el=document.getElementById('ss-'+slug),imgs=el.querySelectorAll('.slide-img'),cur=[...imgs].findIndex(i=>i.classList.contains('active'));slideGo(slug,cur+dir);}}
+function slideTo(slug,idx){{slideGo(slug,idx);}}
+</script>
 </body>
 </html>"""
 
