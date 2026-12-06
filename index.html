@@ -254,6 +254,18 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
 .profile-modal-back:hover{background:rgba(255,255,255,.1)}
 .card[data-slug]{cursor:pointer}
 .card[data-slug]:hover{border-color:#333;transform:translateY(-3px)}
+.mini-carousel{position:relative;width:130px;height:190px;flex-shrink:0;border-radius:9px;overflow:hidden;border:2px solid var(--border)}
+.mini-carousel-track{display:flex;height:100%;transition:transform .3s ease}
+.mini-carousel-track img{min-width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.mini-carousel-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.6);border:none;color:#fff;font-size:16px;width:26px;height:26px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:2;line-height:1}
+.mini-carousel-btn.p{left:4px}.mini-carousel-btn.n{right:4px}
+.mini-carousel-dots{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.mini-carousel-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4);border:none;padding:0;cursor:pointer}
+.mini-carousel-dot.on{background:#fff}
+@media(max-width:600px){
+  .mini-carousel{width:80px;height:105px}
+  .mini-carousel-btn{width:20px;height:20px;font-size:12px}
+}
 </style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -358,7 +370,20 @@ footer{border-top:1px solid var(--border);padding:28px 24px}
             <span class="badge badge-v">✓ Verified</span>
           </div>
           <div class="card-body">
-            <span onclick="openLightbox('daniel-sharkey-water.jpg')" style="cursor:pointer"><img class="photo" src="daniel-sharkey-water.jpg" alt="Daniel Sharkey"></span>
+            <div class="mini-carousel" id="mc-ds">
+              <div class="mini-carousel-track" id="mct-ds">
+                <img src="daniel-sharkey-water.jpg" alt="Daniel Sharkey">
+                <img src="daniel-sharkey-collins.jpg" alt="Daniel Sharkey">
+                <img src="daniel-sharkey-miami2.jpg" alt="Daniel Sharkey">
+              </div>
+              <button class="mini-carousel-btn p" onclick="mcStep('ds',-1,event)">&#8249;</button>
+              <button class="mini-carousel-btn n" onclick="mcStep('ds',1,event)">&#8250;</button>
+              <div class="mini-carousel-dots">
+                <button class="mini-carousel-dot on" onclick="mcGo('ds',0,event)"></button>
+                <button class="mini-carousel-dot" onclick="mcGo('ds',1,event)"></button>
+                <button class="mini-carousel-dot" onclick="mcGo('ds',2,event)"></button>
+              </div>
+            </div>
             <div>
               <div class="rpt-name">Daniel Sharkey</div>
               <div class="meta">
@@ -1549,6 +1574,8 @@ function searchReports(q){
   const nr=document.getElementById('noResults');
   if(nr) nr.style.display=matches.length===0?'block':'none';
 }
+function mcGo(id,idx,e){if(e){e.stopPropagation();}var t=document.getElementById('mct-'+id),dots=document.querySelectorAll('#mc-'+id+' .mini-carousel-dot'),n=t.children.length;idx=(idx+n)%n;t.style.transform='translateX(-'+idx*100+'%)';dots.forEach(function(d,i){d.classList.toggle('on',i===idx)});t._cur=idx;}
+function mcStep(id,dir,e){if(e){e.stopPropagation();}var t=document.getElementById('mct-'+id);mcGo(id,(t._cur||0)+dir,null);}
 function copyLink(path){
   const url=path?location.origin+path:location.href;
   if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>alert('Link copied!'));
